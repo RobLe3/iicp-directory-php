@@ -21,6 +21,31 @@ review is complete.
 
 The protocol is defined in the public [IICP specification](https://github.com/RobLe3/IICP).
 
+## Engineering status — 30 November 2026
+
+PHP remains the Genesis control plane. The [consolidated qualification report](https://github.com/RobLe3/iicp-qualification/blob/2741222c39e9b6574ac758287a52e662f47819d5/reports/FINAL-QUALIFICATION-SUMMARY.md) records the
+original frozen Directory assignments within a six-component campaign on four
+platform targets. The 64 accepted test groups are a campaign total, not 64 PHP
+tests or a qualification of later dependency locks. The control-plane parity
+suite checks HTTP behavior; MariaDB 11.4 is the concurrency-tested reference.
+SQLite local tests do not replace operator rehearsal on a different MySQL setup.
+For changes after the frozen campaign, see the [September–November engineering report](https://github.com/RobLe3/iicp-qualification/blob/main/reports/QUALITY-PROGRESS-2026-09-TO-2026-11.md).
+
+On development main, [the reviewed lockfile correction](https://github.com/RobLe3/iicp-directory-php/pull/204)
+moved Laravel Framework to 13.40.0 and Symfony HTTP Kernel, Routing and Mailer
+to 7.4.24. Those versions fall outside the six advisory ranges identified
+against the previous lock. The broader [dependency update](https://github.com/RobLe3/iicp-directory-php/pull/203)
+contains the same four corrected versions, but its lock differs from main in
+50 package records. Its security objective was met; the remaining dependency
+changes need separate justification. Neither change establishes what is installed
+on Genesis.
+
+The [manual development artifact workflow](.github/workflows/development-artifact.yml)
+pins the Linux x86-64 product revision, PHP 8.3 and Composer version and checks
+the builder's fragment against that source. Preparing a development artifact is
+not publication, deployment or successor qualification. For release archives
+and supported runtimes, see the [release policy](RELEASE_POLICY.md).
+
 ## Directory flavors
 
 PHP is the supported implementation behind the current Genesis Seed. The
@@ -79,7 +104,7 @@ one release sequence:
 
 - `openapi: 3.1.0` selects the OpenAPI format;
 - `info.version: 1.7.0` versions the documented OpenAPI contract;
-- runtime `v1.10.94` identifies the current application release; and
+- `VERSION` identifies the application source version (release label `v1.10.94`), not the version deployed on Genesis; and
 - parity manifest `v1.10.76.2` identifies the final historical extraction
   snapshot from the earlier seed source.
 
