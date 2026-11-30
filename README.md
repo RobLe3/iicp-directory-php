@@ -104,7 +104,7 @@ one release sequence:
 
 - `openapi: 3.1.0` selects the OpenAPI format;
 - `info.version: 1.7.0` versions the documented OpenAPI contract;
-- `VERSION` identifies the application source version (here `1.10.94`), not the version deployed on Genesis; and
+- `VERSION` identifies the application source version (release label `v1.10.94`), not the version deployed on Genesis; and
 - parity manifest `v1.10.76.2` identifies the final historical extraction
   snapshot from the earlier seed source.
 
