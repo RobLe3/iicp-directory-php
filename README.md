@@ -29,6 +29,7 @@ platform targets. The 64 accepted test groups are a campaign total, not 64 PHP
 tests or a qualification of later dependency locks. The control-plane parity
 suite checks HTTP behavior; MariaDB 11.4 is the concurrency-tested reference.
 SQLite local tests do not replace operator rehearsal on a different MySQL setup.
+For changes after the frozen campaign, see the [September–November engineering report](https://github.com/RobLe3/iicp-qualification/blob/main/reports/QUALITY-PROGRESS-2026-09-TO-2026-11.md).
 
 On development main, [the reviewed lockfile correction](https://github.com/RobLe3/iicp-directory-php/pull/204)
 moved Laravel Framework to 13.40.0 and Symfony HTTP Kernel, Routing and Mailer
