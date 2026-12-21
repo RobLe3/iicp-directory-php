@@ -5,6 +5,7 @@
 namespace Tests\Unit;
 
 use App\Services\NodePolicyManifestVerifier;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
 class NodePolicyManifestVerifierTest extends TestCase
@@ -27,10 +28,20 @@ class NodePolicyManifestVerifierTest extends TestCase
             ],
         ];
 
-        $verification = NodePolicyManifestVerifier::verify($manifest);
+        // Exercise the fixed cross-SDK vector inside and after its signed validity window.
+        $verification = CarbonImmutable::withTestNow(
+            '2026-08-01T00:00:00Z',
+            static fn (): array => NodePolicyManifestVerifier::verify($manifest),
+        );
 
         $this->assertSame(NodePolicyManifestVerifier::STATUS_SIGNED_VALID, $verification['status']);
         $this->assertSame('fe812c12f3ab', $verification['policy_key_fingerprint']);
+
+        $expired = CarbonImmutable::withTestNow(
+            '2026-10-09T00:00:00Z',
+            static fn (): array => NodePolicyManifestVerifier::verify($manifest),
+        );
+        $this->assertSame(NodePolicyManifestVerifier::STATUS_SIGNED_EXPIRED, $expired['status']);
     }
 
     public function test_signed_manifest_reports_signed_valid_identity_level(): void
