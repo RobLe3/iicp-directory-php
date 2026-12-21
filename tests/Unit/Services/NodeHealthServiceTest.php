@@ -315,6 +315,21 @@ class NodeHealthServiceTest extends TestCase
         }
     }
 
+    public function test_batch_health_preserves_string_zero_node_identifier(): void
+    {
+        $node = $this->makeNode();
+        $node->setAttribute('id', '0');
+
+        $batch = $this->svc->forNodes(collect([$node]));
+
+        $this->assertArrayHasKey('0', $batch);
+        $this->assertIsArray($batch['0']);
+        $single = $this->svc->forNode($node);
+        $this->assertSame($single['score'], $batch['0']['score']);
+        $this->assertSame($single['label'], $batch['0']['label']);
+        $this->assertSame($single['components'], $batch['0']['components']);
+    }
+
     public function test_batch_health_preserves_missing_uptime_when_no_session_start_exists(): void
     {
         $node = $this->makeNode();
