@@ -84,10 +84,10 @@ class RegistryController extends Controller
         $total = $query->count();
         $items = $query->latest('last_seen')->skip(($page - 1) * $limit)->take($limit)->get();
 
-        $healthService = app(NodeHealthService::class);
-        $nodes = $items->map(function (Node $n) use ($healthService) {
+        $healthByNode = app(NodeHealthService::class)->forNodes($items);
+        $nodes = $items->map(function (Node $n) use ($healthByNode) {
             $scorer = app(NodeScorer::class);
-            $health = $healthService->forNode($n);
+            $health = $healthByNode[$n->id];
             // UUID IDs: show 8-char hex prefix (anonymized).
             // Custom alphanumeric names: show full name (already operator-chosen).
             $isUuid = preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $n->id);

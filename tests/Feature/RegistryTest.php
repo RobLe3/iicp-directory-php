@@ -7,6 +7,7 @@ use App\Models\NodeEvent;
 use App\Services\NodeEventLogger;
 use App\Services\NodeScorer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -157,6 +158,51 @@ class RegistryTest extends TestCase
     // -------------------------------------------------------------------------
     // GET /v1/registry/nodes
     // -------------------------------------------------------------------------
+
+    public function test_registry_nodes_preserve_zero_identifier_order_and_visibility_across_pages(): void
+    {
+        $other = $this->createActiveNode('eu-central');
+        $other->update(['last_seen' => now()->subSeconds(15)]);
+        // Insert directly so HasUuids does not replace the valid literal ID.
+        DB::table('nodes')->insert([
+            'id' => '0',
+            'endpoint' => 'https://zero.example.invalid',
+            'region' => 'eu-central',
+            'node_token_hash' => password_hash('synthetic-fixture', PASSWORD_BCRYPT),
+            'max_concurrent' => 4,
+            'tokens_per_min' => 10000,
+            'last_seen' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+            'available' => true,
+            'status' => 'active',
+            'operator_url' => 'https://operator.example.invalid',
+            'operator_contact' => 'private@example.invalid',
+            'public_listing' => false,
+        ]);
+        $this->assertSame('0', DB::table('nodes')->where('id', '0')->value('id'));
+
+        $first = $this->getJson('/api/v1/registry/nodes?limit=1&page=1')
+            ->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('nodes.0.node_id_prefix', '0')
+            ->assertJsonStructure(['nodes' => [['health_summary', 'reputation_tier']]]);
+        $this->assertArrayNotHasKey('operator_url', $first->json('nodes.0'));
+        $this->assertArrayNotHasKey('operator_contact', $first->json('nodes.0'));
+
+        $this->getJson('/api/v1/registry/nodes?limit=1&page=2')
+            ->assertOk()
+            ->assertJsonPath('nodes.0.node_id_prefix', substr($other->id, 0, 8));
+
+        $this->getJson('/api/v1/registry/nodes?limit=20&page=1')
+            ->assertOk()
+            ->assertJsonPath('nodes.0.node_id_prefix', '0')
+            ->assertJsonPath('nodes.1.node_id_prefix', substr($other->id, 0, 8));
+
+        $this->getJson('/api/v1/registry/nodes?limit=1&page=3')
+            ->assertOk()
+            ->assertJsonPath('nodes', []);
+    }
 
     public function test_registry_nodes_returns_public_fields_without_private_data(): void
     {

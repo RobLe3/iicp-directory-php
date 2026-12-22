@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.10.95 — maintenance candidate
+
+The registry now batches health lookups for the nodes on each page. This reduces repeated database queries while preserving the response format and valid zero-valued node identifiers.
+
 ## v1.10.93 — 2026-08-20
 
 - Add a disabled-by-default restricted trust-domain membership foundation with

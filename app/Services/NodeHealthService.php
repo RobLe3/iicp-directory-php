@@ -76,7 +76,7 @@ class NodeHealthService
     public function forNodes(Collection $nodes): array
     {
         $nodes = $nodes->values();
-        $ids = $nodes->pluck('id')->filter()->values()->all();
+        $ids = $nodes->pluck('id')->filter(static fn ($id) => $id !== null && $id !== '')->values()->all();
         if ($ids === []) {
             return [];
         }
